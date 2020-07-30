@@ -1,0 +1,22 @@
+const Koa = require('koa');
+const Router = require('koa-router');
+const logger = require('koa-logger');
+const bodyParser = require('koa-body');
+
+const router = new Router()
+
+const app = new Koa();
+
+app.use(logger());
+app.use(bodyParser({
+   formidable:{uploadDir: './uploads'},
+   multipart: true,
+   urlencoded: true
+}))
+
+const mainRoute = require('./routes/mainRoutes.js')
+
+app.use(mainRoute.routes());
+app.use(router.allowedMethods());
+
+app.listen(5000);
