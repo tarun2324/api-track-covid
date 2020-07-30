@@ -19,4 +19,4 @@ const mainRoute = require('./routes/mainRoutes.js')
 app.use(mainRoute.routes());
 app.use(router.allowedMethods());
 
-app.listen(5000);
+app.listen(process.env.PORT || 5000);
