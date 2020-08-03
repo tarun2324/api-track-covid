@@ -7,7 +7,6 @@ router.get('/', async (ctx, next) => {
 	ctx.body = "Hello World";
 })
 
-router.get('/get-data', get_data_controller.get_data)
 router.get('/get-data-direct', get_data_controller.get_data_direct)
 
 router.post('/:id', async (ctx, next) => {

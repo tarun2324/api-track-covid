@@ -1,56 +1,107 @@
-var axios = require('axios')
-var cheerio = require('cheerio')
-
-exports.get_data_dynamic = async (ctx, next) => {
-  let url = 'https://www.mohfw.gov.in/'
-  const tableSelector = process.env.TABLE_SELECTOR || ''
-  const html = await axios.get(url)
-  const $ = cheerio.load(html.data)
-  let output = []
-  $('tbody tr').each((index, el) => {
-    output.push({ index: index, value: 'hello' })
-  })
-  ctx.body = output
-}
+const axios = require('axios')
+const cheerio = require('cheerio')
+const fs = require('fs')
+const path = require('path')
 
 function getChange(obj, key) {
   let curr = obj[`new_${key}`]
   let prev = obj[key]
   let change = curr - prev
-  let percentage = prev === 0 ? 0 : Math.round(change / prev * 100)
+  let percentage = prev === 0 ? 0 : Math.round((change / prev) * 10000) / 100
   return { [`${key}_change`]: change, [`${key}_percentage`]: percentage }
 }
 
-exports.get_data_direct = async (ctx, next) => {
-  const response = await axios.get('https://www.mohfw.gov.in/data/datanew.json')
-
-  let data = response.data.map((value, index) => {
-    return {
-      ...value,
-      sno: value.sno > 50 ? "" : index + 1,
-      ...getChange(value, 'active'),
-      ...getChange(value, 'cured'),
-      ...getChange(value, 'death'),
-      ...getChange(value, 'positive'),
-    }
-  })
-
-  ctx.body = data
+function getFileData(file, absolute = false) {
+  if (!absolute) {
+    file = '../storage/app/' + file
+  }
+  return JSON.parse(fs.readFileSync(path.resolve(__dirname, file)))
 }
 
-exports.get_data = async (ctx, next) => {
-  const html = await axios.get('https://www.mohfw.gov.in/')
-  const $ = await cheerio.load(html.data)
-  let data = []
-
-  $('.header-top .container').each((i, elem) => {
-    data.push({
-      image: $(elem).find('td'),
-      title: $(elem).find('td'),
-      excerpt: $(elem).find('td'),
-      link: $(elem).find('td'),
+exports.get_data_direct = async (ctx, next) => {
+  const lastUpdateDates = getFileData('timestamp.json')
+  let api_url = process.env.API_URL_GOV + 'data/datanew.json'
+  const response = await axios.get(api_url)
+  let lastModifiedApi = Date.parse(response.headers['last-modified'])
+  let casesData = {}
+  if (lastModifiedApi > lastUpdateDates.api) {
+    let allStates = response.data.map((value, index) => {
+      if (value.sno == '11111') {
+        casesData.overall = {
+          active_per: ((value.new_active / value.new_positive) * 100).toFixed(
+            2
+          ),
+          discharged_per: (
+            (value.new_cured / value.new_positive) *
+            100
+          ).toFixed(2),
+          death_per: ((value.new_death / value.new_positive) * 100).toFixed(2),
+        }
+      }
+      return {
+        ...value,
+        sno: value.sno > 50 ? '' : index + 1,
+        ...getChange(value, 'active'),
+        ...getChange(value, 'cured'),
+        ...getChange(value, 'death'),
+        ...getChange(value, 'positive'),
+      }
     })
-  })
+    casesData.state_wise = allStates
+    // lastModifiedApi + 1000, if data is not updated lastModifiedApi will always be less than this
+    lastUpdateDates.api = lastModifiedApi + 1000
+    fs.writeFileSync(
+      path.resolve(__dirname, '../storage/app/api.json'),
+      JSON.stringify(casesData)
+    )
+  } else {
+    casesData = getFileData('api.json')
+  }
 
-  ctx.body = data
+  const html = await axios.get(process.env.API_URL_GOV)
+  let lastModifiedScrapper = Date.parse(html.headers['last-modified'])
+  let scrapper = {}
+  if (lastModifiedScrapper > lastUpdateDates.scrapper) {
+    const $ = await cheerio.load(html.data)
+    let error = null
+    try {
+      scrapper.total_cases = $('.header-bar').find('marquee span').text()
+    } catch (e) {
+      // Log e
+      error = e
+      console.log(e)
+    }
+    scrapper.updates = []
+    try {
+      $('#latest-update')
+        .find('.update-box p')
+        .each(function (i, elem) {
+          let date = $(elem).children().first().text()
+          let anchor = $(elem).children().last()
+          let text = anchor.text().trim()
+          let href = anchor.attr('href')
+          scrapper.updates.push({
+            date,
+            text,
+            href,
+          })
+        })
+    } catch (e) {
+      error = e
+      console.log(e)
+    }
+    if (!error) {
+      fs.writeFileSync(
+        path.resolve(__dirname, '../storage/app/scrapper.json'),
+        JSON.stringify(scrapper)
+      )
+      lastUpdateDates.scrapper = lastModifiedScrapper + 1000
+    } else {
+      scrapper = getFileData('scrapper.json')
+    }
+  } else {
+    scrapper = getFileData('scrapper.json')
+  }
+  fs.writeFileSync(path.resolve(__dirname, '../storage/app/timestamp.json'), JSON.stringify(lastUpdateDates))
+  ctx.body = { casesData, scrapper }
 }

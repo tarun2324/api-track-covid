@@ -3,6 +3,7 @@ const cors = require('@koa/cors');
 const Router = require('koa-router');
 const logger = require('koa-logger');
 const bodyParser = require('koa-body');
+require('dotenv').config();
 
 const router = new Router()
 const app = new Koa();
