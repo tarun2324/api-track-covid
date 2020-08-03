@@ -49,7 +49,7 @@ exports.get_data_direct = async (ctx, next) => {
     })
     cases_data.state_wise = allStates
     // lastModifiedApi + 1000, if data is not updated lastModifiedApi will always be less than this
-    lastUpdateDates.api = lastModifiedApi + 1000
+    lastUpdateDates.api = lastModifiedApi + 1
     fs.writeFileSync(
       path.resolve(__dirname, '../storage/app/api.json'),
       JSON.stringify(cases_data)
@@ -95,7 +95,7 @@ exports.get_data_direct = async (ctx, next) => {
         path.resolve(__dirname, '../storage/app/scrapper.json'),
         JSON.stringify(scrapper)
       )
-      lastUpdateDates.scrapper = lastModifiedScrapper + 1000
+      lastUpdateDates.scrapper = lastModifiedScrapper + 1
     } else {
       scrapper = getFileData('scrapper.json')
     }
@@ -103,12 +103,6 @@ exports.get_data_direct = async (ctx, next) => {
     scrapper = getFileData('scrapper.json')
   }
   fs.writeFileSync(path.resolve(__dirname, '../storage/app/timestamp.json'), JSON.stringify(lastUpdateDates))
-  var dateUTC = new Date(lastUpdateDates.api);
-  var dateUTC = dateUTC.getTime() 
-  var dateIST = new Date(dateUTC);
-  //date shifting for IST timezone (+5 hours and 30 minutes)
-  dateIST.setHours(dateIST.getHours() + 5); 
-  dateIST.setMinutes(dateIST.getMinutes() + 30);
 
-  ctx.body = { cases_data, scrapper, last_update_date:  dateIST.toString()}
+  ctx.body = { cases_data, scrapper, last_update_date:  Date(lastUpdateDates.api).toLocaleString()}
 }
