@@ -103,5 +103,5 @@ exports.get_data_direct = async (ctx, next) => {
     scrapper = getFileData('scrapper.json')
   }
   fs.writeFileSync(path.resolve(__dirname, '../storage/app/timestamp.json'), JSON.stringify(lastUpdateDates))
-  ctx.body = { cases_data, scrapper }
+  ctx.body = { cases_data, scrapper, last_update_date:  Date(lastUpdateDates.api).toString()}
 }
