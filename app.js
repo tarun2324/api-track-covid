@@ -11,7 +11,7 @@ const router = new Router()
 const app = new Koa();
 
 // reset timestamp on each update
-fs.writeFileSync(path.resolve(__dirname, './storage/app/timestamp.json'), JSON.stringify({api: 0, scrapper: 0}))
+// fs.writeFileSync(path.resolve(__dirname, './storage/app/timestamp.json'), JSON.stringify({api: 0, scrapper: 0}))
 
 app.use(cors({
 	credentials: true
