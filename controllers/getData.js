@@ -23,15 +23,15 @@ exports.get_data_direct = async (ctx, next) => {
   let api_url = process.env.API_URL_GOV + 'data/datanew.json'
   const response = await axios.get(api_url)
   let lastModifiedApi = Date.parse(response.headers['last-modified'])
-  let casesData = {}
+  let cases_data = {}
   if (lastModifiedApi > lastUpdateDates.api) {
     let allStates = response.data.map((value, index) => {
       if (value.sno == '11111') {
-        casesData.overall = {
+        cases_data.overall = {
           active_per: ((value.new_active / value.new_positive) * 100).toFixed(
             2
           ),
-          discharged_per: (
+          cured_per: (
             (value.new_cured / value.new_positive) *
             100
           ).toFixed(2),
@@ -47,15 +47,15 @@ exports.get_data_direct = async (ctx, next) => {
         ...getChange(value, 'positive'),
       }
     })
-    casesData.state_wise = allStates
+    cases_data.state_wise = allStates
     // lastModifiedApi + 1000, if data is not updated lastModifiedApi will always be less than this
     lastUpdateDates.api = lastModifiedApi + 1000
     fs.writeFileSync(
       path.resolve(__dirname, '../storage/app/api.json'),
-      JSON.stringify(casesData)
+      JSON.stringify(cases_data)
     )
   } else {
-    casesData = getFileData('api.json')
+    cases_data = getFileData('api.json')
   }
 
   const html = await axios.get(process.env.API_URL_GOV)
@@ -103,5 +103,5 @@ exports.get_data_direct = async (ctx, next) => {
     scrapper = getFileData('scrapper.json')
   }
   fs.writeFileSync(path.resolve(__dirname, '../storage/app/timestamp.json'), JSON.stringify(lastUpdateDates))
-  ctx.body = { casesData, scrapper }
+  ctx.body = { cases_data, scrapper }
 }
