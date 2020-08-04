@@ -103,12 +103,6 @@ exports.get_data_direct = async (ctx, next) => {
     scrapper = getFileData('scrapper.json')
   }
   fs.writeFileSync(path.resolve(__dirname, '../storage/app/timestamp.json'), JSON.stringify(lastUpdateDates))
-  var dateUTC = new Date(lastUpdateDates.api);
-  var dateUTC = dateUTC.getTime() 
-  var dateIST = new Date(dateUTC);
-  //date shifting for IST timezone (+5 hours and 30 minutes)
-  dateIST.setHours(dateIST.getHours() + 5); 
-  dateIST.setMinutes(dateIST.getMinutes() + 30);
 
-  ctx.body = { cases_data, scrapper, last_update_date:  dateIST.toString()}
+  ctx.body = { cases_data, scrapper, last_update_date:  Date(lastUpdateDates.api).toString()}
 }
