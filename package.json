@@ -19,6 +19,7 @@
     "koa-body": "^4.2.0",
     "koa-logger": "^3.2.1",
     "koa-router": "^9.1.0",
-    "nodemon": "^2.0.4"
+    "nodemon": "^2.0.4",
+    "underscore": "^1.10.2"
   }
 }
