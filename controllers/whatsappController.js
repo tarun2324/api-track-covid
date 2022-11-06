@@ -1,4 +1,5 @@
 const API = require("../services/api")
+const whatsappService = require('../services/whatsapp')
 
 const controller = {
   varifyWebhook: async (ctx) => {
@@ -14,7 +15,7 @@ const controller = {
   
   messageApi: async (ctx) => {
     const { to, template, params } = ctx.request.body
-    let response = API.post(
+    let response = API(true).post(
       process.env.API_URL_WHATSAPP,
       {
         messaging_product: "whatsapp",
@@ -37,15 +38,20 @@ const controller = {
             },
           ],
         },
-      },
-      {
-        addToken: true,
       }
     )
     ctx.body = response
   },
   logMessages: async (ctx) => {
     const body = ctx.request.body
+    const {id, changes} = body.entry[0]
+    const {value, field} = changes[0]
+    if (field === "messages") { // Got with messages subcription
+      let res = await whatsappService.send_message(value.messages[0].from, "Thank you for contacting us. We will soon get back to you with amazing questions.")
+      console.log(res);
+      return ctx.body = res
+    } 
+
     console.log(JSON.stringify(body.entry));
     ctx.body = body
   }

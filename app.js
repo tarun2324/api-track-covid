@@ -3,6 +3,7 @@ const cors = require('@koa/cors');
 const Router = require('koa-router');
 const logger = require('koa-logger');
 const bodyParser = require('koa-body');
+require('isomorphic-fetch')
 const fs = require('fs')
 const path = require('path')
 require('dotenv').config();

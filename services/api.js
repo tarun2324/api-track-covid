@@ -13,10 +13,11 @@ const addToken = (options) => {
 	return copy
 }
 
-const myFetch = (url, method, data, options = {}) => {
+const myFetch = (url, method, data, options = {}, access_token = false) => {
 	let joinedUrl = joinUrl(url)
 	let joinedOptions = { ...OPTIONS, ...options }
-	if (options.addToken) {
+  // TODO update this as a chain function
+	if (access_token) {
 		joinedOptions = addToken(joinedOptions)
 	}
 	return fetch(joinedUrl, {
@@ -40,13 +41,20 @@ const myFetch = (url, method, data, options = {}) => {
 		})
 }
 
-const API = () => {
+const API = (access_token) => {
 	return {
-		get: (url, data, options) => myFetch(url, "GET", data, options),
-		post: (url, data, options) => myFetch(url, "POST", data, options),
-		put: (url, data, options) => myFetch(url, "PUT", data, options),
-		delete: (url, data, options) => myFetch(url, "DELETE", data, options),
+		get: (url, data, options) => myFetch(url, "GET", data, options, access_token),
+		post: (url, data, options) => myFetch(url, "POST", data, options, access_token),
+		put: (url, data, options) => myFetch(url, "PUT", data, options, access_token),
+		delete: (url, data, options) => myFetch(url, "DELETE", data, options, access_token),
+    withToken: () => {
+      // TODO
+    }
 	}
 }
 
-module.exports = API()
+const withToken = () => {
+  return 
+} 
+
+module.exports = API
