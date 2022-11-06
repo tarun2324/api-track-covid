@@ -46,6 +46,7 @@ const controller = {
   },
   logMessages: async (ctx) => {
     const body = ctx.request.body
+    console.log(body);
     ctx.body = body
   }
 }
