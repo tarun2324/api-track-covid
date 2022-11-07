@@ -46,7 +46,7 @@ const controller = {
     const body = ctx.request.body
     const {id, changes} = body.entry[0]
     const {value, field} = changes[0]
-    if (field === "messages") { // Got with messages subcription
+    if (field === "messages" && value.messages) { // Got with messages subcription
       let res = await whatsappService.send_message(value.messages[0].from, "Thank you for contacting us. We will soon get back to you with amazing questions.")
       console.log(res);
       return ctx.body = res
