@@ -47,7 +47,8 @@ const controller = {
     const {id, changes} = body.entry[0]
     const {value, field} = changes[0]
     if (field === "messages" && value.messages) { // Got with messages subcription
-      let res = await whatsappService.send_message(value.messages[0].from, "Thank you for contacting us. We will soon get back to you with amazing questions.")
+      let res = await whatsappService.send_interactive_message(value.messages[0].from, 
+        "The probability of selecting a rotten apple randomly from a heap of 900 apples is 0·18. What is the number of rotten apples in the heap ?")
       console.log(res);
       return ctx.body = res
     } 
