@@ -9,7 +9,7 @@ const PREFIX = "/"
 const joinUrl = (url = "") => (url.indexOf("://") > -1 ? url : PREFIX + url)
 const addToken = (options) => {
 	const copy = JSON.parse(JSON.stringify(options))
-	copy.headers.Authorization = `Bearer ${process.env.WHATSAPP_APP_TOKEN}`
+	copy.headers.Authorization = `Bearer ${process.env.WHATSAPP_MSG_TOKEN}`
 	return copy
 }
 
