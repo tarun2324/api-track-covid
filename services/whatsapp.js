@@ -1,6 +1,6 @@
 const API = require("./api")
 const baseUrl = process.env.WHATSAPP_API_BASE_URL
-
+const { createId } = require("../utils/helper")
 // params_types: [
 //   {
 //     type: "text",
@@ -34,7 +34,24 @@ var services = {
 			}
 		)
 	},
-	send_interactive_message: (to, message) => {
+	single_correct_question: (text, action, image) => {
+		return {
+			messaging_product: "whatsapp",
+			type: 'interactive',
+			interactive: {
+				action: {
+					button: action.button,
+					sections: [{rows: action.options.map(el => ({id: createId(el), title: el}))}]
+				},
+				body: {text},
+				footer: {
+					text: "Send 'Next' if you want to skip this question."
+				},
+				type: "list"
+			}
+		}
+	},
+	send_interactive_message: (to, question) => {
 		return API(true).post(
 			`${baseUrl}/${process.env.WHATSAPP_API_VERSION}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`,
 			{
@@ -66,10 +83,9 @@ var services = {
 								]
 							}
 						]
-
 					},
 					body: {
-						text: message
+						text: question
 					},
 					footer: {
 						text: "Send 'next' if you want to skip this question."

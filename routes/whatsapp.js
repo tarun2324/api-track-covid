@@ -6,6 +6,6 @@ router.get('/', async (ctx, next) => {
 	ctx.body = "Hello Whatspp World";
 })
 router.get('/webhook', controller.varifyWebhook)
-router.post('/webhook', controller.logMessages)
+router.post('/webhook', controller.handleWebhook)
 
 module.exports  = router

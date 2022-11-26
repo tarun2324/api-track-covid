@@ -1,0 +1,12 @@
+[
+  {
+    "text": "The probability of selecting a rotten apple randomly from a heap of 900 apples is 0·18. What is the number of rotten apples in the heap ?",
+    "options": [172,162,127,156],
+    "correct": 162
+  },
+  {
+    "text": "The probability of selecting hearts faced card from a deck?",
+    "options": ["25%","45%","55%","66%"],
+    "correct": "25%"
+  }
+]
