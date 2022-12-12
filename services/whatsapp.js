@@ -51,6 +51,20 @@ var services = {
 			}
 		}
 	},
+	send_response: (to, message) => {
+		return API(true).post(
+			`${baseUrl}/${process.env.WHATSAPP_API_VERSION}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`
+		,{
+			messaging_product: "whatsapp",
+			type: "text",
+			recipient_type: "individual",
+			to: to,
+			"text": {
+					"preview_url": false,
+					"body": message
+			}
+		})
+	},
 	send_interactive_message: (to, question) => {
 		return API(true).post(
 			`${baseUrl}/${process.env.WHATSAPP_API_VERSION}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`,
