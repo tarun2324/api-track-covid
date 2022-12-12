@@ -43,8 +43,8 @@ const controller = {
   },
   handleWebhook: async (ctx) => {
     const body = ctx.request.body
-    console.log(body);
     const {id, changes} = body.entry[0]
+    console.log(JSON.stringify(changes[0]));
     const {value, field} = changes[0]
     if (field === "messages" && value.messages) { // Got with messages subcription
       let res = await whatsappService.send_interactive_message(value.messages[0].from, 
@@ -52,7 +52,6 @@ const controller = {
       return ctx.body = res
     } 
 
-    console.log(JSON.stringify(body.entry));
     ctx.body = body
   }
 }
