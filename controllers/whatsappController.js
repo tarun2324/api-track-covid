@@ -42,18 +42,22 @@ const controller = {
     ctx.body = response
   },
   handleWebhook: async (ctx) => {
-    const body = ctx.request.body
-    const {changes} = body.entry[0]
-    console.log(JSON.stringify(changes[0]));
-    const {value, field} = changes[0]
-    if (field === "messages" && value.messages) { // Got with messages subcription
-      let checkMessage = await whatsappService.send_response(value.messages[0].from, "Correct")
-      let nextMessage = await whatsappService.send_interactive_message(value.messages[0].from, 
-        "The probability of selecting a rotten apple randomly from a heap of 900 apples is 0·18. What is the number of rotten apples in the heap ?")
-      return ctx.body = nextMessage
+    try {
+      const body = ctx.request.body
+      const {changes} = body.entry[0]
+      console.log(JSON.stringify(changes[0]));
+      const {value, field} = changes[0]
+      if (field === "messages" && value.messages && !value.statuses) { // Got with messages subcription
+        let checkMessage = await whatsappService.send_response(value.messages)
+        let nextMessage = await whatsappService.send_interactive_message(value.messages[0].from, 
+          "The probability of selecting a rotten apple randomly from a heap of 900 apples is 0·18. What is the number of rotten apples in the heap ?")
+        return ctx.body = nextMessage
+      }
+  
+      ctx.body = body
+    } catch (error) {
+      console.log( "Webhook Error", error);
     }
-
-    ctx.body = body
   }
 }
 

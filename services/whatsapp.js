@@ -51,7 +51,18 @@ var services = {
 			}
 		}
 	},
-	send_response: (to, message) => {
+	send_response: (messages) => {
+		let message = messages.find(el => el.id)
+		const {from, context, type} = message
+		if (type === "interactive") {
+			if (message.interactive.list_reply.title == "162") {
+				this.send_reply(from, "Correct")
+			} else {
+				this.send_reply(from, "Incorrect, correct answer is 162")
+			}
+		}
+	},
+	send_reply: (to, message) => {
 		return API(true).post(
 			`${baseUrl}/${process.env.WHATSAPP_API_VERSION}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`
 		,{
