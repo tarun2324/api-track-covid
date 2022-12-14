@@ -7,33 +7,23 @@ const { createId } = require("../utils/helper")
 //     text: "Tarun",
 //   },
 // ]
+const send_message = (to, message, type = "text", template = "", params) => {
+	return API(true).post(
+		`${baseUrl}/${process.env.WHATSAPP_API_VERSION}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`,
+		{
+			messaging_product: "whatsapp",
+			recipient_type: "individual",
+			to: to,
+			type: type,
+			text: {
+				body: message,
+			},
+		}
+	)
+}
 
 var services = {
-	send_message: function (to, message, type = "text", template = "", params) {
-		return API(true).post(
-			`${baseUrl}/${process.env.WHATSAPP_API_VERSION}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`,
-			{
-				messaging_product: "whatsapp",
-				to: to,
-				type: type,
-				text: {
-					body: message,
-				},
-				// template: {
-				// 	name: template,
-				// 	language: {
-				// 		code: "en_US",
-				// 	},
-				// 	components: [
-				// 		{
-				// 			type: "body",
-				// 			parameters: params,
-				// 		},
-				// 	],
-				// },
-			}
-		)
-	},
+	send_message,
 	single_correct_question: (text, action, image) => {
 		return {
 			messaging_product: "whatsapp",
@@ -54,11 +44,12 @@ var services = {
 	send_response: (messages) => {
 		let message = messages.find(el => el.id)
 		const {from, context, type} = message
+		// context will be used to check the question and get correct answer
 		if (type === "interactive") {
 			if (message.interactive.list_reply.title == "162") {
-				this.send_reply(from, "Correct")
+				send_message(from, "Correct")
 			} else {
-				this.send_reply(from, "Incorrect, correct answer is 162")
+				send_message(from, "Incorrect, correct answer is 162")
 			}
 		}
 	},
