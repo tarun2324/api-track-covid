@@ -7,5 +7,6 @@ router.get('/', async (ctx, next) => {
 })
 router.get('/webhook', controller.varifyWebhook)
 router.post('/webhook', controller.handleWebhook)
+router.post('/test-message', controller.sendMessage)
 
 module.exports  = router

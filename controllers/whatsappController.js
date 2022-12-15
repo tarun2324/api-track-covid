@@ -1,3 +1,4 @@
+const emoji = require("../constants/emoji")
 const API = require("../services/api")
 const whatsappService = require('../services/whatsapp')
 
@@ -11,6 +12,12 @@ const controller = {
       }
     }
     ctx.body = query['hub.challenge']
+  },
+  sendMessage: async (ctx) => {
+    const res = await whatsappService.send_message("919717268313", emoji.correct + ' Incorrect')
+    ctx.body = {
+      success: res
+    }
   },
   messageApi: async (ctx) => {
     const { to, template, params } = ctx.request.body

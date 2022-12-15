@@ -1,6 +1,7 @@
 const API = require("./api")
 const baseUrl = process.env.WHATSAPP_API_BASE_URL
 const { createId } = require("../utils/helper")
+const emoji = require('../constants/emoji')
 // params_types: [
 //   {
 //     type: "text",
@@ -47,9 +48,9 @@ var services = {
 		// context will be used to check the question and get correct answer
 		if (type === "interactive") {
 			if (message.interactive.list_reply.title == "162") {
-				send_message(from, "Correct")
+				send_message(from, `${emoji.correct} Correct`)
 			} else {
-				send_message(from, "Incorrect, correct answer is 162")
+				send_message(from, `${emoji.incorrect} Incorrect, correct answer is 162`)
 			}
 		}
 	},
