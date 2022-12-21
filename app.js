@@ -10,6 +10,7 @@ require('dotenv').config();
 
 const router = new Router()
 const app = new Koa();
+const initDatabse = require('./models/init')
 
 // reset timestamp on each update
 // fs.writeFileSync(path.resolve(__dirname, './storage/app/timestamp.json'), JSON.stringify({api: 0, scrapper: 0}))
@@ -28,5 +29,7 @@ const mainRoute = require('./routes')
 
 app.use(mainRoute.routes());
 app.use(router.allowedMethods());
+// INIT Database
+initDatabse()
 console.log("App is running at port :", (process.env.PORT || 5000));
 app.listen(process.env.PORT || 5000);

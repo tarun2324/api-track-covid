@@ -1,15 +1,53 @@
 const API = require("./api")
 const baseUrl = process.env.WHATSAPP_API_BASE_URL
-const { createId } = require("../utils/helper")
-const emoji = require('../constants/emoji')
+const { createId, capitalCase } = require("../utils/helper")
+const emoji = require("../constants/emoji")
+const FIXED_TEXT = require("../constants/fixedText")
+const { getQuestion, getSubjectList } = require("../models/questionBank")
+const {
+	logSentQuestion,
+	getQuestionFromWamid,
+	updateQuestionResponse,
+} = require("../models/userQuestionLog")
 // params_types: [
 //   {
 //     type: "text",
 //     text: "Tarun",
 //   },
 // ]
-const send_message = (to, message, type = "text", template = "", params) => {
-	return API(true).post(
+
+// {
+// 	"messaging_product": "whatsapp",
+// 	"contacts": [
+// 			{
+// 					"input": "919717268313",
+// 					"wa_id": "919717268313"
+// 			}
+// 	],
+// 	"messages": [
+// 			{
+// 					"id": "wamid.HBgMOTE5NzE3MjY4MzEzFQIAERgSRjcwMUE5MERFNEM4RDI5RjlBAA=="
+// 			}
+// 	]
+// }
+const send = async (to, messageObject) => {
+	return await API(true).post(
+		`${baseUrl}/${process.env.WHATSAPP_API_VERSION}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`,
+		{
+			to,
+			...messageObject,
+		}
+	)
+}
+
+const send_message = async (
+	to,
+	message,
+	type = "text",
+	template = "",
+	params
+) => {
+	let res = await API(true).post(
 		`${baseUrl}/${process.env.WHATSAPP_API_VERSION}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`,
 		{
 			messaging_product: "whatsapp",
@@ -23,95 +61,168 @@ const send_message = (to, message, type = "text", template = "", params) => {
 	)
 }
 
+const singleCorrectObject = (text, action, footer_text = "Send 'Next' to skip and 'Hi' to reselect subject.", image) => {
+	let object = {
+		messaging_product: "whatsapp",
+		type: "interactive",
+		interactive: {
+			action: {
+				button: action.button,
+				sections: [{ rows: action.options }],
+			},
+			body: { text },
+			type: "list",
+		}
+	}
+	if (footer_text) {
+		object['footer'] = {
+			text: footer_text,
+		}
+	}
+	return object
+}
+
+const sendQuestion = async (to, subject) => {
+	let ques = await getQuestion(subject)
+	const { id, body, options } = ques
+	let questionBody = singleCorrectObject(body, {
+		button: "Single Correct",
+		options: JSON.parse(options),
+	}, FIXED_TEXT.question_footer)
+	let res = await send(to, questionBody)
+	if (!res || !res.messages) {
+		console.log("Error sendQuestion", res)
+		return null
+	}
+	await logSentQuestion(to, id, res.messages[0].id)
+	return res
+}
+
+const sendSubjectSelection = async (from) => {
+	let subjectList = await getSubjectList()
+	let msgObject = singleCorrectObject(FIXED_TEXT.select_subject, {
+		button: "Select Subject",
+		options: subjectList.map(el => ({id: el.subject, title: capitalCase(el.subject)}))
+	})
+	let res = await send(from, msgObject)
+	if (!res || !res.messages) {
+		console.log("Error sendQuestion", res)
+		return null
+	}
+	return res
+}
+
+const checkResponse = async (messages) => {
+	let message = messages.find((el) => el.id)
+	const { from, context, type, interactive, text } = message
+	let subjectList = (await getSubjectList()).map(el => capitalCase(el.subject))
+	let reply = text?.body || interactive?.list_reply?.title
+	if (interactive?.list_reply?.title  || text.body) {
+		if (subjectList.includes(reply)) {
+			return await sendQuestion(from, createId(reply, 50))
+		}
+	}
+	if (context && context.id) {
+		let question = await getQuestionFromWamid(context.id)
+		if (question) {
+			await updateQuestionResponse(interactive.list_reply.id, context.id)
+			let responseText
+			if (interactive.list_reply.id == question.correct_option) {
+				responseText = `${emoji.correct} Correct`
+			} else {
+				responseText = `${emoji.incorrect} Incorrect, correct answer is ${
+					JSON.parse(question.options).find(
+						(el) => el.id === question.correct_option
+					)?.title
+				}`
+			}
+			await send_message(from, responseText)
+			await sendQuestion(from, question.subject)
+		}
+	} else if (type === "text") {
+		// Handle case to select subject
+		if (text.body.toLowerCase().trim() === "next") {
+			const selectedSubject = await getUserSelectedSubject(from)
+			await sendQuestion(from, "maths")
+		}
+		if (text.body.toLowerCase().trim() === "hi") {
+			await sendSubjectSelection(from)
+			console.log("TODO Subject Selection");
+		}
+	}
+	return true
+}
+
+// {
+//     id: 1,
+//     body: 'The probability of selecting a rotten apple randomly from a heap of 900 apples is 0·18. What is the number of rotten apples in the heap ?',
+//     subject: 'maths',
+//     tags: null,
+//     options: '[{"id":"172","title":172},{"id":"162","title":162},{"id":"127","title":127},{"id":"156","title":156}]',
+//     correct_option: '162'
+//   }
 var services = {
 	send_message,
-	single_correct_question: (text, action, image) => {
-		return {
-			messaging_product: "whatsapp",
-			type: 'interactive',
-			interactive: {
-				action: {
-					button: action.button,
-					sections: [{rows: action.options.map(el => ({id: createId(el), title: el}))}]
-				},
-				body: {text},
-				footer: {
-					text: "Send 'Next' if you want to skip this question."
-				},
-				type: "list"
-			}
-		}
-	},
-	send_response: (messages) => {
-		let message = messages.find(el => el.id)
-		const {from, context, type} = message
-		// context will be used to check the question and get correct answer
-		if (type === "interactive") {
-			if (message.interactive.list_reply.title == "162") {
-				send_message(from, `${emoji.correct} Correct`)
-			} else {
-				send_message(from, `${emoji.incorrect} Incorrect, correct answer is 162`)
-			}
-		}
-	},
-	send_reply: (to, message) => {
-		return API(true).post(
-			`${baseUrl}/${process.env.WHATSAPP_API_VERSION}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`
-		,{
-			messaging_product: "whatsapp",
-			type: "text",
-			recipient_type: "individual",
-			to: to,
-			"text": {
-					"preview_url": false,
-					"body": message
-			}
-		})
-	},
+	sendQuestion,
+	checkResponse,
+	// send_reply: (to, message) => {
+	// 	return API(true).post(
+	// 		`${baseUrl}/${process.env.WHATSAPP_API_VERSION}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`
+	// 	,{
+	// 		messaging_product: "whatsapp",
+	// 		type: "text",
+	// 		recipient_type: "individual",
+	// 		to: to,
+	// 		"text": {
+	// 				"preview_url": false,
+	// 				"body": message
+	// 		}
+	// 	})
+	// },
 	send_interactive_message: (to, question) => {
 		return API(true).post(
 			`${baseUrl}/${process.env.WHATSAPP_API_VERSION}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`,
 			{
 				messaging_product: "whatsapp",
 				to: to,
-				type:'interactive',
+				type: "interactive",
 				interactive: {
 					action: {
 						button: "Single Correct",
 						sections: [
 							{
-								"rows": [
+								rows: [
 									{
-									 "id":"alpha_beta_gamma_delta",
-									 "title": "172",
-									 },
+										id: "alpha_beta_gamma_delta",
+										title: "172",
+									},
 									{
-									 "id":"alpha_beta_gamma",
-									 "title": "162",
-									 },
+										id: "alpha_beta_gamma",
+										title: "162",
+									},
 									{
-									 "id":"alpha_beta",
-									 "title": "127",
-									 },
+										id: "alpha_beta",
+										title: "127",
+									},
 									{
-									 "id":"alpha",
-									 "title": "156",
-									 },
-								]
-							}
-						]
+										id: "alpha",
+										title: "156",
+									},
+								],
+							},
+						],
 					},
 					body: {
-						text: question
+						text: question,
 					},
 					footer: {
-						text: "Send 'next' if you want to skip this question."
+						text: "Send 'next' if you want to skip this question.",
 					},
-					type: "list"
+					type: "list",
 				},
 			}
 		)
-	}
+	},
 }
 
 module.exports = services
