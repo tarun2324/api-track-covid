@@ -1,20 +1,16 @@
 const { addQuestion, updateQuestion, getQuestion, getQuestionById } = require("../models/questionBank")
 const { createId } = require("../utils/helper")
+const {multipleQuestions, questionSchema} = require('./schema')
 
 const create = async(ctx) => {
-  const {question, subject, options, correct_index, questions} = ctx.request.body
-  if (!question || !subject) {
+  const {error, value} = questionSchema.validate(ctx.request.body)
+  if (error) {
     return ctx.body = {
       error: true,
-      message: "Subject and question required"
+      message: error.details
     }
   }
-  if (!options || options.length !== 4) {
-    return ctx.body = {
-      error: true,
-      message: "Option should be array of length 4"
-    }
-  }
+  const {question, subject, options, correct_index} = value
   let modifiedOptions = options.map(el => ({
     id: createId(el),
     title: el
@@ -22,6 +18,30 @@ const create = async(ctx) => {
   let success = await addQuestion({question, subject, options: JSON.stringify(modifiedOptions), correct_option: modifiedOptions[correct_index].id})
   return ctx.body = {
     success
+  }
+}
+
+const create_bulk = async ctx => {
+  const questions = ctx.request.body
+  const {error, value} = multipleQuestions.validate(questions)
+  if (error) {
+    return ctx.body = {
+      error: true,
+      message: error.details
+    }
+  }
+
+  let arr = value.map(el => {
+    const {question, subject, options, correct_index} = el
+    let modifiedOptions = options.map(elm => ({
+      id: createId(elm),
+      title: elm
+    }))
+    return  addQuestion({question, subject, options: JSON.stringify(modifiedOptions), correct_option: modifiedOptions[correct_index].id})
+  })
+  let result = await Promise.all(arr)
+  return ctx.body = {
+    result
   }
 }
 
@@ -69,5 +89,5 @@ const update = async(ctx) => {
 }
 
 module.exports = {
-  create, update,updateOptions
+  create, update,updateOptions,create_bulk
 }
