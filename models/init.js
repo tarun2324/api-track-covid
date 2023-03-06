@@ -21,9 +21,9 @@ async function init() {
 	// await db.query(userSubjectTable)
 	// db.query("Insert into subject_list (subject) values ('maths'), ('physics'), ('chemistry'), ('general knowledge'), ('english')")
 	// await pool.query(`Insert into question_bank (body, subject, options, correct_option) values ('${body}','maths', '${options}', ${correct_option})`)
-	let res = await db.query("select * from question_bank")
+	// let res = await db.query("select * from question_bank")
 	// let res = await db.query("select * from user_question_logs")
-	console.log(res.rows);
+	// console.log(res.rows);
 	// let res = await db.query("update question_bank set options = $1 where id = 12",[
 	// 	JSON.stringify([
 	// 		{"id":"117","title":"117"},
