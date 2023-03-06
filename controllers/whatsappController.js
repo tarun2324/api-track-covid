@@ -18,6 +18,7 @@ const controller = {
     const body = ctx.request.body
     // let data = await db.getUserSelectedSubject("919717268313")
     const res = await whatsappService.checkResponse(body)
+    // const res= await whatsappService.sendTestMessage()
 
     ctx.body = {
       success: res

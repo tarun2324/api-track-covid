@@ -7,6 +7,14 @@ const getQuestion = async (subject, difficulty) => {
   }
   return null
 }
+
+const getQuestionById = async (id) => {
+  let res = await db.query('Select * from question_bank where id = $1', [id])
+  if (res && res.rowCount) {
+    return res.rows[0]
+  }
+  return null
+}
 const getSubjectList = async () => {
   return await (await db.query('Select * from subject_list')).rows
 }
@@ -48,5 +56,6 @@ module.exports = {
   getQuestion,
   getSubjectList,
   addQuestion,
-  updateQuestion
+  updateQuestion,
+  getQuestionById
 }

@@ -9,6 +9,7 @@ const {
 	getQuestionFromWamid,
 	updateQuestionResponse,
 } = require("../models/userQuestionLog")
+const LINK = "https://pps.whatsapp.net/v/t61.24694-24/72200242_189780462184428_3906674077778702092_n.jpg?stp=dst-jpg_s96x96&ccb=11-4&oh=01_AdRfLrqyG2cNd6S_5LgQxs1eLGL7lRugpOA_bCQxOdL5fA&oe=63B9780F"
 // params_types: [
 //   {
 //     type: "text",
@@ -38,6 +39,24 @@ const send = async (to, messageObject) => {
 			...messageObject,
 		}
 	)
+}
+
+const sendTestMessage = async () => {
+	let to = "919717268313"
+	let msgObject = {
+		messaging_product: "whatsapp",
+		recipient_type: "individual",
+		to: to,
+		type: "image",
+		image: {
+			link: "https://pps.whatsapp.net/v/t61.24694-24/72200242_189780462184428_3906674077778702092_n.jpg?stp=dst-jpg_s96x96&ccb=11-4&oh=01_AdRfLrqyG2cNd6S_5LgQxs1eLGL7lRugpOA_bCQxOdL5fA&oe=63B9780F",
+			caption: "Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium quis, sem. Nulla consequat massa quis enim. Donec pede justo, fringilla vel, aliquet nec, vulputate eget, arcu. In enim justo, rhoncus ut, imperdiet a, venenatis vitae, justo. Nullam dictum felis eu pede mollis pretium. Integer tincidunt. Cras dapibus. Vivamus elementum semper nisi. Aenean vulputate eleifend tellus. Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim. Aliquam lorem ante, dapibus in, viverra quis, feugiat a, tellus. Phasellus viverra nulla ut metus varius laoreet. Quisque rutrum. Aenean imperdiet. Etiam ultricies nisi vel augue. Curabitur ullamcorper ultricies nisi. Nam eget dui. \r\n rhoncus. Maecenas tempus, tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing \n neque sed ipsum. Nam quam nunc, blandit ve"
+		},
+		// text: {
+		// 	body: "test test"
+		// }
+	}
+	return send(to, msgObject)
 }
 
 const send_message = async (
@@ -165,6 +184,7 @@ var services = {
 	send_message,
 	sendQuestion,
 	checkResponse,
+	sendTestMessage,
 	// send_reply: (to, message) => {
 	// 	return API(true).post(
 	// 		`${baseUrl}/${process.env.WHATSAPP_API_VERSION}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`

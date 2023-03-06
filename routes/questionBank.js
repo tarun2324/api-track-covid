@@ -7,6 +7,7 @@ router.get('/:id', async (ctx, next) => {
 	ctx.body = "Implement Function";
 })
 router.post('/', controller.create)
+router.put('/updateOption/:id', controller.updateOptions)
 router.put('/:id', controller.update)
 
 module.exports  = router

@@ -19,7 +19,7 @@ const pool = new Pool({
   database: process.env.MYSQL_DB_DATABASE,
   password: process.env.MYSQL_DB_PASSWORD,
   port: process.env.MYSQL_DB_PORT,
-  ssl: true
+  ssl: false
 })
 
 const getClient = () => {
